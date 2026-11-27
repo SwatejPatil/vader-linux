@@ -98,6 +98,45 @@ def cmd_list(args):
               f"report IDs: {'yes' if d.uses_report_ids else 'no'}  {d.name}")
 
 
+def cmd_probe(args):
+    """Read-only hardware check: nothing is written to the controller."""
+    ok = True
+
+    def check(label, fn):
+        nonlocal ok
+        try:
+            print(f"  ✓ {label}: {fn()}")
+        except Exception as e:  # noqa: BLE001 - report everything
+            ok = False
+            print(f"  ✗ {label}: {e}")
+
+    if not args.mock:
+        info = find_config_interface()
+        print(f"receiver: {info.node if info else 'not found'}")
+        if info is None:
+            sys.exit(1)
+        print(f"  report descriptor uses report IDs: {info.uses_report_ids} "
+              f"→ packets are sent {'with' if info.uses_report_ids else 'without'} the 0x06 prefix")
+    dev = open_device(args)
+    check("device info", lambda: (lambda i: f"{i.model}, firmware {i.firmware}, "
+                                            f"receiver {i.dongle}")(dev.info()))
+    check("hardware settings", lambda: (lambda h: f"{h.report_rate_hz} Hz, sleep {h.sleep_time}, "
+                                                  f"toggles {h.toggles}")(dev.hardware_settings()))
+    check("profile versions", lambda: (lambda r: f"active {r[0] + 1}, versions "
+                                                 f"{[hex(v) for v in r[1]]}")(dev.profile_versions()))
+    for cfg in range(4):
+        def read(cfg=cfg):
+            blob = dev.read_profile_blob(cfg)
+            p = Profile(blob, cfg)
+            remaps = {s.button: s.target for s in p.buttons() if s.remapped}
+            return (f"{len(blob)} bytes, format {p.major}.{p.minor}, name “{p.name}”, "
+                    f"remaps {remaps or 'none'}")
+        check(f"profile {cfg + 1}", read)
+    print("all reads OK — safe to try a write" if ok else
+          "some reads failed — don't write yet; send the output above (try again with --trace)")
+    sys.exit(0 if ok else 1)
+
+
 def cmd_info(args):
     dev = open_device(args)
     i = dev.info()
@@ -261,6 +300,7 @@ def build_parser() -> argparse.ArgumentParser:
         return sp
 
     add("list", cmd_list, "show detected receivers")
+    add("probe", cmd_probe, "read-only check that everything works (run this first)")
     add("info", cmd_info, "controller model, firmware, battery, active profile")
     add("settings", cmd_settings, "report rate, sleep time and hardware toggles")
     sp = add("profile", cmd_profile, "show a profile")

@@ -42,6 +42,7 @@ Replug the 2.4 GHz receiver after installing the udev rule.
 ## Use
 
 ```bash
+vaderctl probe                      # read-only self-check: run this first
 vaderctl info                       # model, firmware, battery, active profile
 vaderctl profile                    # what the active profile does
 vaderctl backup                     # save all four profiles to ~/.local/share/vader-linux/backups
