@@ -16,6 +16,7 @@ gui = ["PySide6>=6.5"]
 
 [project.scripts]
 vaderctl = "vaderctl.cli:main"
+vader-linux = "vaderctl.gui:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "vaderctl.__version__"}
