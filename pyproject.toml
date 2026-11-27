@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vader-linux"
+dynamic = ["version"]
+description = "Configure the Flydigi Vader 5 Pro controller from Linux"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.5"]
+
+[project.scripts]
+vaderctl = "vaderctl.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "vaderctl.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["vaderctl*"]

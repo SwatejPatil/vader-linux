@@ -1,0 +1,2 @@
+# Let the logged-in user talk to the Flydigi Vader 5 Pro receiver (no sudo needed).
+KERNEL=="hidraw*", ATTRS{idVendor}=="37d7", ATTRS{idProduct}=="2401", TAG+="uaccess"
