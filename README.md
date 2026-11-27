@@ -4,14 +4,15 @@ Configure the **Flydigi Vader 5 Pro** from Linux: button and paddle remaps, turb
 deadzones, trigger ranges, gyro, vibration, report rate and the controller's hardware switches,
 all without booting Windows for Flydigi Space Station.
 
-> **Status: early, not yet tested on hardware.** The protocol was recovered from Space Station
-> (see [docs/RESEARCH.md](docs/RESEARCH.md)) and every command is covered by tests against a
-> simulated controller. Until the [hardware checklist](docs/PROTOCOL.md#hardware-checklist) is
-> done, back up first (vader-linux does this automatically) and expect rough edges.
+> **Status: early.** The protocol was recovered from Space Station (see
+> [docs/RESEARCH.md](docs/RESEARCH.md)). Reading, remapping, saving and restoring are confirmed on a
+> real Vader 5 Pro (firmware 7.1.5.4, 2.4 GHz receiver); see the
+> [hardware checklist](docs/PROTOCOL.md#hardware-checklist). Other settings are tested against a
+> simulated controller only. vader-linux backs up all profiles before every change.
 
 Not affiliated with or endorsed by Flydigi.
 
-## What works (on the simulator)
+## What it does
 
 | | |
 |---|---|

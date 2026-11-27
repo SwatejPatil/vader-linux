@@ -119,8 +119,8 @@ def cmd_probe(args):
               f"→ packets are sent {'with' if info.uses_report_ids else 'without'} the 0x06 prefix")
     dev = open_device(args)
     check("device info", lambda: (lambda i: f"{i.model}, firmware {i.firmware}, "
-                                            f"receiver {i.dongle}")(dev.info()))
-    check("hardware settings", lambda: (lambda h: f"{h.report_rate_hz} Hz, sleep {h.sleep_time}, "
+                                            f"receiver firmware {i.dongle or 'not reported'}")(dev.info()))
+    check("hardware settings", lambda: (lambda h: f"{h.report_rate_hz or 'default'} Hz, sleep {h.sleep_time}, "
                                                   f"toggles {h.toggles}")(dev.hardware_settings()))
     check("profile versions", lambda: (lambda r: f"active {r[0] + 1}, versions "
                                                  f"{[hex(v) for v in r[1]]}")(dev.profile_versions()))
@@ -141,7 +141,7 @@ def cmd_info(args):
     dev = open_device(args)
     i = dev.info()
     print(f"model:     {i.model} (type {i.device_type})\nfirmware:  {i.firmware}\n"
-          f"receiver:  {i.dongle}\nbattery:   {i.battery}\nMAC:       {i.mac}")
+          f"receiver:  {i.dongle or 'not reported'}\nbattery:   {i.battery}\nMAC:       {i.mac}")
     active, versions = dev.profile_versions()
     print(f"profile:   {active + 1} active  (versions {[hex(v) for v in versions]})")
 
@@ -149,7 +149,7 @@ def cmd_info(args):
 def cmd_settings(args):
     dev = open_device(args)
     s = dev.hardware_settings()
-    print(f"report rate: {s.report_rate_hz or '?'} Hz\nsleep time:  {s.sleep_time}\n"
+    print(f"report rate: {s.report_rate_hz or 'default'} Hz\nsleep time:  {s.sleep_time}\n"
           f"stick precision: {s.stick_precision}   stick sensitivity: {s.stick_sensitivity}")
     for k, v in s.toggles.items():
         print(f"  {k:15} {'on' if v else 'off'}")

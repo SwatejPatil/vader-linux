@@ -1,7 +1,7 @@
 # Flydigi Vader 5 Pro configuration protocol
 
 Status legend: ✅ confirmed on hardware · 🔎 derived from the Windows app, not yet confirmed on hardware.
-Everything below is 🔎 until the hardware checklist at the bottom is ticked.
+Reads, writes, saving and restore are confirmed on hardware; see the checklist at the bottom.
 
 Derived for interoperability from Flydigi Space Station **4.2.3.1** (Windows, released 2026-10-30).
 How it was recovered is in [RESEARCH.md](RESEARCH.md). No Flydigi code is included in this project.
@@ -185,12 +185,20 @@ versions (2 bytes each, one nibble per version digit; all-zero = not present).
 
 ## Hardware checklist
 
-- [ ] interface 1 report descriptor: report ID 6 present? (decides the `RID` prefix)
-- [ ] `01` reply parses to device type 130
-- [ ] `03` reply values match what the controller is set to
-- [ ] `a1` reports the active profile
-- [ ] `a3` returns a blob whose first bytes are a 3.x format version
-- [ ] decoded button table matches the paddle mapping saved from Space Station
-- [ ] a one-packet write (`a4`/`a5`) changes behaviour live
-- [ ] `a6` makes it survive a power cycle
-- [ ] restoring the original blob puts everything back
+Tested 2026-11-27: Vader 5 Pro, firmware 7.1.5.4, 2.4 GHz receiver, Linux 7.3 (CachyOS).
+
+- [x] interface 1 report descriptor: **no** report IDs over the receiver, so packets go out without
+      the `06` prefix (still auto-detected per device)
+- [x] `01` reply parses to device type 130
+- [x] `03` reply: sleep time and toggles look right; the report-rate byte is `00` when it has never
+      been set (shown as "default")
+- [x] `a1` reports the active profile, and it follows the profile button on the controller
+- [x] `a3` returns 42 parts × 20 bytes = 840 bytes, format 3.2
+- [x] decoded button table matches the paddle mapping saved from Space Station (M1→RS, M2→LS,
+      M3→B, M4→A)
+- [x] a one-packet write (`a4`/`a5`, packet index relative to the run start) is accepted and reads back
+- [x] `a6` stores it: the profile's data version changes from `ffff` to the new random value
+- [x] restoring the original blob puts everything back (2 packets: the slot plus the data version)
+- [ ] the remap is felt in a game (press-test), and survives turning the controller off and on
+- [ ] wired USB (the cable on the test machine failed to enumerate with `error -110`, unrelated to
+      vader-linux)

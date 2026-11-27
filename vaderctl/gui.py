@@ -281,7 +281,7 @@ class Window(QMainWindow):
             self.header.setText("<b>No controller</b>: turn it on and press F5")
             return
         self.header.setText(f"<b>{info.model}</b> · firmware {info.firmware} · "
-                            f"receiver {info.dongle} · battery {info.battery}")
+                            f"receiver {info.dongle or 'n/a'} · battery {info.battery}")
         hw = self.busy(self.dev.hardware_settings, "Reading settings")
         if hw is not FAIL:
             self._loading = True
